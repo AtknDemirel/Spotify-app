@@ -29,7 +29,11 @@ async function isharesProductPath(ticker: string): Promise<string> {
 async function ishares(ticker: string): Promise<Holding[]> {
   const path = await isharesProductPath(ticker);
   const url = `${ISHARES}${path}/1467271812596.ajax?fileType=csv&fileName=${ticker}_holdings&dataType=fund`;
-  return parseHoldingsCsv(await fetchText(url));
+  try {
+    return parseHoldingsCsv(await fetchText(url));
+  } catch (e) {
+    throw new Error(`${(e as Error).message.slice(0, 60)} (url: ${url})`);
+  }
 }
 
 // --- Global X: daily full-holdings CSV named by date; try the last 10 days.
