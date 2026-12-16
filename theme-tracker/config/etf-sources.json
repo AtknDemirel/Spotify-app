@@ -1,0 +1,19 @@
+{
+  "_comment": "Which issuer publishes each ETF's daily holdings file. Supported issuers: ishares, globalx, ark.",
+  "IHAK": { "issuer": "ishares" },
+  "SOXX": { "issuer": "ishares" },
+  "IGV": { "issuer": "ishares" },
+  "IBB": { "issuer": "ishares" },
+  "IAT": { "issuer": "ishares" },
+  "ITA": { "issuer": "ishares" },
+  "ITB": { "issuer": "ishares" },
+  "RING": { "issuer": "ishares" },
+  "BUG": { "issuer": "globalx" },
+  "DTCR": { "issuer": "globalx" },
+  "BOTZ": { "issuer": "globalx" },
+  "URA": { "issuer": "globalx" },
+  "BKCH": { "issuer": "globalx" },
+  "LIT": { "issuer": "globalx" },
+  "ARKG": { "issuer": "ark", "fundName": "ARK_GENOMIC_REVOLUTION_ETF_ARKG_HOLDINGS" },
+  "ARKX": { "issuer": "ark", "fundName": "ARK_SPACE_EXPLORATION_&_INNOVATION_ETF_ARKX_HOLDINGS" }
+}

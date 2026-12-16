@@ -1,0 +1,27 @@
+# Temporary test run for the theme tracker while it lives on this branch.
+# Runs the weekly member job and the nightly price job once per push,
+# prints the results, and saves nothing back to the repo.
+name: Theme tracker test run
+on:
+  push:
+    branches: [theme-tracker]
+    paths: ["theme-tracker/**", ".github/workflows/theme-tracker-test.yml"]
+permissions:
+  contents: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: theme-tracker
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm test
+      - run: npm run members
+      - run: cat data/members.json | head -c 4000
+      - run: npm run prices
+      - run: cat data/prices/_status.json

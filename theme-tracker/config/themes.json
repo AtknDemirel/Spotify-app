@@ -1,0 +1,29 @@
+{
+  "settings": {
+    "maxMembers": 25,
+    "minMembers": 5,
+    "minWeightPct": 0.5
+  },
+  "themes": [
+    { "slug": "cybersecurity", "name": "Cybersecurity", "etfs": ["IHAK", "BUG"] },
+    { "slug": "semiconductors", "name": "Semiconductors", "etfs": ["SOXX"] },
+    { "slug": "software", "name": "Software", "etfs": ["IGV"] },
+    { "slug": "data-centers", "name": "Data centers and digital infrastructure", "etfs": ["DTCR"] },
+    { "slug": "robotics-ai", "name": "Robotics and AI", "etfs": ["BOTZ"] },
+    { "slug": "uranium-nuclear", "name": "Uranium and nuclear", "etfs": ["URA"] },
+    { "slug": "biotech", "name": "Biotech", "etfs": ["IBB"] },
+    { "slug": "genomics", "name": "Genomics", "etfs": ["ARKG"] },
+    { "slug": "regional-banks", "name": "Regional banks", "etfs": ["IAT"] },
+    { "slug": "crypto-stocks", "name": "Crypto and blockchain stocks", "etfs": ["BKCH"] },
+    { "slug": "defense-aerospace", "name": "Defense and aerospace", "etfs": ["ITA"] },
+    { "slug": "space", "name": "Space", "etfs": ["ARKX"] },
+    { "slug": "homebuilders", "name": "Homebuilders", "etfs": ["ITB"] },
+    { "slug": "gold-miners", "name": "Gold miners", "etfs": ["RING"] },
+    { "slug": "lithium-battery", "name": "Lithium and batteries", "etfs": ["LIT"] }
+  ],
+  "overrides": {
+    "_comment": "Optional. include: tickers always added to a theme; exclude: tickers always removed. Keyed by theme slug.",
+    "include": {},
+    "exclude": {}
+  }
+}

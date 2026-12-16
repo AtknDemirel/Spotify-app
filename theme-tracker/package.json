@@ -1,0 +1,11 @@
+{
+  "name": "theme-tracker",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "members": "node scripts/update-members.ts",
+    "prices": "node scripts/update-prices.ts",
+    "test": "node --test scripts/*.test.ts"
+  }
+}
