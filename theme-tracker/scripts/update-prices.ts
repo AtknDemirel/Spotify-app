@@ -10,7 +10,7 @@ const DIR = "data/prices";
 
 async function stooq(ticker: string): Promise<Bar[]> {
   const sym = ticker.toLowerCase().replace(".", "-") + ".us";
-  const text = await fetchText(`https://stooq.com/q/d/l/?s=${encodeURIComponent(sym)}&i=d`);
+  const text = await fetchText(`https://stooq.com/q/d/l/?s=${encodeURIComponent(sym)}&i=d`, {}, 15000);
   const rows = parseCsv(text);
   if (!rows.length || rows[0][0] !== "Date") throw new Error(`unexpected response: ${text.slice(0, 80)}`);
   return rows.slice(1).filter((r) => r.length >= 6).map((r) => ({
@@ -39,12 +39,21 @@ console.log(`Fetching ${tickers.length} tickers from ${provider}`);
 
 mkdirSync(DIR, { recursive: true });
 const failed: Record<string, string> = {};
+let okCount = 0;
+let aborted = false;
 await mapLimit(tickers, 3, async (t) => {
+  // Stop early when the provider refuses everything (e.g. blocks cloud servers).
+  if (aborted || (okCount === 0 && Object.keys(failed).length >= 10)) {
+    aborted = true;
+    failed[t] = "skipped: provider refused the first 10 tickers";
+    return;
+  }
   try {
     const bars = (key ? await tiingo(t, key) : await stooq(t)).filter((b) => Number.isFinite(b.close)).slice(-KEEP_BARS);
     if (!bars.length) throw new Error("no bars");
     const csv = ["date,open,high,low,close,volume", ...bars.map((b) => `${b.date},${b.open},${b.high},${b.low},${b.close},${b.volume}`)];
     writeFileSync(`${DIR}/${t}.csv`, csv.join("\n") + "\n");
+    okCount++;
   } catch (e) {
     failed[t] = (e as Error).message;
   }
