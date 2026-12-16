@@ -1,5 +1,5 @@
 // Weekly job: rebuilds each theme's member list from its ETFs' published holdings.
-import { readFileSync, writeFileSync, existsSync } from "node:fs";
+import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
 import { fetchHoldings, type EtfSource } from "./holdings/sources.ts";
 import type { Holding } from "./holdings/parse.ts";
 import { sleep } from "./lib/http.ts";
@@ -78,6 +78,7 @@ const themesOut: ThemeOut[] = config.themes.map((theme) => {
   return { ...theme, members, updatedAt: now, warnings };
 });
 
+mkdirSync("data", { recursive: true });
 writeFileSync(OUT, JSON.stringify({ generatedAt: now, themes: themesOut }, null, 2) + "\n");
 const bad = themesOut.filter((t) => t.members.length < minMembers);
 console.log(`Wrote ${OUT}: ${themesOut.length} themes, ${bad.length} below ${minMembers} members`);

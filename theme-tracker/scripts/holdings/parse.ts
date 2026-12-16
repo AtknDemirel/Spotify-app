@@ -21,7 +21,7 @@ function findCol(header: string[], patterns: RegExp[]): number {
 export function parseHoldingsCsv(text: string): Holding[] {
   const rows = parseCsv(text.replace(/^﻿/, ""));
   const headerIdx = rows.findIndex((r) => r.some((c) => /^ticker$/i.test(c)));
-  if (headerIdx < 0) throw new Error("No header row with a Ticker column");
+  if (headerIdx < 0) throw new Error(`No header row with a Ticker column. Start of file: ${JSON.stringify(text.slice(0, 300))}`);
   const header = rows[headerIdx];
   const tIdx = findCol(header, [/^ticker$/i]);
   const nIdx = findCol(header, [/^name$/i, /^company$/i, /^security name$/i]);
