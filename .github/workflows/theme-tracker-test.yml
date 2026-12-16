@@ -12,6 +12,9 @@ jobs:
   run:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      ALPACA_API_KEY_ID: ${{ secrets.ALPACA_API_KEY_ID }}
+      ALPACA_API_SECRET_KEY: ${{ secrets.ALPACA_API_SECRET_KEY }}
     defaults:
       run:
         working-directory: theme-tracker
@@ -23,5 +26,8 @@ jobs:
       - run: npm test
       - run: npm run members
       - run: cat data/members.json | head -c 4000
-      - run: npm run prices
-      - run: cat data/prices/_status.json
+      - name: Prices (runs once the Alpaca secrets are added)
+        if: env.ALPACA_API_KEY_ID != '' && env.ALPACA_API_SECRET_KEY != ''
+        run: npm run prices
+      - if: env.ALPACA_API_KEY_ID != '' && env.ALPACA_API_SECRET_KEY != ''
+        run: cat data/prices/_status.json && ls data/prices | head -5 && head -3 data/prices/SPY.csv && tail -2 data/prices/SPY.csv

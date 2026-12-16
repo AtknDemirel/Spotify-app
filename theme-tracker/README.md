@@ -16,7 +16,7 @@ ETF holdings data: [TickerInside](https://tickerinside.com/), licensed CC BY 4.0
 
 ## Prices
 
-The **Nightly prices** workflow (Mon to Fri, 22:30 UTC) downloads daily bars for every member, every theme ETF and SPY into `data/prices/<TICKER>.csv` (about 3 years). It uses Stooq, which is free and needs no key. To switch to Tiingo, add a repository secret named `TIINGO_API_KEY`. `data/prices/_status.json` lists any ticker that failed.
+The **Nightly prices** workflow (Mon to Fri, 22:30 UTC) downloads daily bars for every member, every theme ETF and SPY into `data/prices/<TICKER>.csv` (about 3 years). It uses Alpaca's market data API, whose free Basic plan is enough: one request covers up to 100 tickers, and the plan allows 200 requests a minute. Add two repository secrets from your Alpaca account: `ALPACA_API_KEY_ID` and `ALPACA_API_SECRET_KEY`. History comes from the all-exchanges (SIP) feed, which the free plan allows for data at least 15 minutes old; set `ALPACA_FEED=iex` to use the IEX feed instead. `data/prices/_status.json` lists any ticker that failed.
 
 ## Run locally
 
