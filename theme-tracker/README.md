@@ -4,11 +4,15 @@ Ranks stock themes (cybersecurity, semis, nuclear and more) by the strength of t
 
 ## How theme members are picked
 
-No hand-picking. Each theme in `config/themes.json` points at one or more thematic ETFs. Every Sunday the **Weekly theme members** workflow downloads each ETF's published holdings file, keeps US-listed stocks, averages their weights across the theme's ETFs, and keeps the top 25 (at least 0.5% weight). The result is `data/members.json`.
+No hand-picking. Each theme in `config/themes.json` points at one or more thematic ETFs. Every Sunday the **Weekly theme members** workflow downloads each ETF's holdings from [TickerInside](https://tickerinside.com/api/) (free, no key; falls back to the issuer's own file if that fails), keeps US-listed stocks, averages their weights across the theme's ETFs, and keeps the top 25 (at least 0.5% weight). The result is `data/members.json`.
 
-- Add a theme: add a line to `config/themes.json` and tell `config/etf-sources.json` which issuer publishes that ETF (supported: iShares, Global X, ARK).
+- Add a theme: add a line to `config/themes.json` Any US ETF that TickerInside covers works. Optionally add it to `config/etf-sources.json` (iShares, Global X or ARK) as a fallback source.
 - Optional overrides: `overrides.include` / `overrides.exclude` in `config/themes.json`, keyed by theme slug.
 - If an ETF's file can't be downloaded, the theme keeps last week's members and the run notes a warning.
+
+## Data credit
+
+ETF holdings data: [TickerInside](https://tickerinside.com/), licensed CC BY 4.0.
 
 ## Prices
 

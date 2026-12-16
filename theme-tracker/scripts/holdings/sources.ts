@@ -63,11 +63,40 @@ async function ark(ticker: string, src: EtfSource): Promise<Holding[]> {
   return parseHoldingsCsv(await fetchText(url));
 }
 
-export async function fetchHoldings(ticker: string, src: EtfSource): Promise<Holding[]> {
+// --- TickerInside: one free central API for US ETF holdings (CC BY 4.0).
+// https://tickerinside.com/api/  Returns { holdings: { TICKER: weightPct }, holdings_as_of }.
+const US_TICKER = /^[A-Z]{1,5}([.\-][A-Z])?$/;
+
+export async function tickerinside(ticker: string): Promise<{ holdings: Holding[]; asOf: string | null }> {
+  const json = JSON.parse(await fetchText(`https://tickerinside.com/api/v1/fund/${encodeURIComponent(ticker.toLowerCase())}.json`)) as {
+    holdings?: Record<string, number | null>;
+    holdings_as_of?: string;
+  };
+  const holdings = Object.entries(json.holdings ?? {})
+    .map(([t, w]) => ({ ticker: t.toUpperCase().replace("/", "."), name: "", weightPct: Number(w) }))
+    .filter((h) => US_TICKER.test(h.ticker) && Number.isFinite(h.weightPct) && h.weightPct > 0)
+    .sort((a, b) => b.weightPct - a.weightPct);
+  return { holdings, asOf: json.holdings_as_of ?? null };
+}
+
+export async function fetchIssuerHoldings(ticker: string, src: EtfSource): Promise<Holding[]> {
   switch (src.issuer) {
     case "ishares": return ishares(ticker);
     case "globalx": return globalx(ticker);
     case "ark": return ark(ticker, src);
     default: throw new Error(`Unsupported issuer for ${ticker}`);
+  }
+}
+
+/** TickerInside first; the issuer's own file only if TickerInside fails. */
+export async function fetchHoldings(ticker: string, src: EtfSource | undefined): Promise<{ holdings: Holding[]; source: string; asOf: string | null }> {
+  try {
+    const r = await tickerinside(ticker);
+    if (r.holdings.length) return { holdings: r.holdings, source: "tickerinside", asOf: r.asOf };
+    throw new Error("no US holdings");
+  } catch (e) {
+    if (!src) throw new Error(`TickerInside: ${(e as Error).message}; no issuer fallback configured`);
+    console.warn(`${ticker}: TickerInside failed (${(e as Error).message}), trying issuer file`);
+    return { holdings: await fetchIssuerHoldings(ticker, src), source: src.issuer, asOf: null };
   }
 }

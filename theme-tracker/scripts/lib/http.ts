@@ -1,4 +1,4 @@
-const UA = "Mozilla/5.0 (compatible; theme-tracker/0.1)";
+const UA = "theme-tracker/0.1";
 
 export async function fetchText(url: string, init: RequestInit = {}, timeoutMs = 30000): Promise<string> {
   const ctrl = new AbortController();

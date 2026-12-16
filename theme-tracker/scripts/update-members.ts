@@ -24,19 +24,19 @@ const previous: Record<string, ThemeOut> = existsSync(OUT)
 const etfs = [...new Set(config.themes.flatMap((t) => t.etfs))];
 const holdings = new Map<string, Holding[]>();
 const etfErrors = new Map<string, string>();
+const etfInfo: Record<string, { source: string; holdingsAsOf: string | null; count: number }> = {};
 for (const etf of etfs) {
-  const src = sources[etf];
   try {
-    if (!src) throw new Error("no entry in config/etf-sources.json");
-    const h = await fetchHoldings(etf, src);
-    if (!h.length) throw new Error("holdings file had no US equities");
-    holdings.set(etf, h);
-    console.log(`${etf}: ${h.length} US holdings`);
+    const r = await fetchHoldings(etf, sources[etf]);
+    if (!r.holdings.length) throw new Error("holdings file had no US equities");
+    holdings.set(etf, r.holdings);
+    etfInfo[etf] = { source: r.source, holdingsAsOf: r.asOf, count: r.holdings.length };
+    console.log(`${etf}: ${r.holdings.length} US holdings from ${r.source} (as of ${r.asOf ?? "today"})`);
   } catch (e) {
     etfErrors.set(etf, (e as Error).message);
     console.warn(`${etf}: FAILED ${(e as Error).message}`);
   }
-  await sleep(500);
+  await sleep(200);
 }
 
 const { maxMembers, minMembers, minWeightPct } = config.settings;
@@ -79,7 +79,7 @@ const themesOut: ThemeOut[] = config.themes.map((theme) => {
 });
 
 mkdirSync("data", { recursive: true });
-writeFileSync(OUT, JSON.stringify({ generatedAt: now, themes: themesOut }, null, 2) + "\n");
+writeFileSync(OUT, JSON.stringify({ generatedAt: now, credit: "ETF holdings: TickerInside (tickerinside.com), CC BY 4.0, with issuer files as fallback", etfs: etfInfo, themes: themesOut }, null, 2) + "\n");
 const bad = themesOut.filter((t) => t.members.length < minMembers);
 console.log(`Wrote ${OUT}: ${themesOut.length} themes, ${bad.length} below ${minMembers} members`);
 for (const t of themesOut) console.log(`  ${t.slug}: ${t.members.length} members ${t.members.slice(0, 6).map((m) => m.ticker).join(", ")}`);
